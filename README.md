@@ -227,3 +227,29 @@ pip install -r requirements.txt
 - the root health path may need to be replaced with your application endpoint
 - `standalone.xml` mutations are intentionally minimal and focused on port separation
 - existing instances are preserved during scale-up; the playbook does not reconfigure them in place
+
+## Install
+
+Clone the repository and run it from the project folder:
+
+```bash
+git clone https://github.com/pramodmuppala/JBossEAP81-Autoscaler-OpenAI.git
+cd JBossEAP81-Autoscaler-OpenAI
+ansible-playbook -i hosts Deploy.yml
+```
+
+To use the roles from your own playbooks, install them as an Ansible
+collection straight from GitHub:
+
+```bash
+ansible-galaxy collection install git+https://github.com/pramodmuppala/JBossEAP81-Autoscaler-OpenAI.git
+```
+
+The roles are then available as `pramodmuppala.jboss81_autoscaler.<role_name>`.
+
+## Using this project?
+
+If you run this in your own environment, please add yourself to
+[ADOPTERS.md](ADOPTERS.md) with a pull request. Questions and reports of
+how it went are welcome in [Discussions](https://github.com/pramodmuppala/JBossEAP81-Autoscaler-OpenAI/discussions)
+or as an [issue](https://github.com/pramodmuppala/JBossEAP81-Autoscaler-OpenAI/issues).
