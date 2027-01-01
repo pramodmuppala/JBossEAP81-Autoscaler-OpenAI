@@ -1,0 +1,29 @@
+# Runs jboss_autoscaler.py as a service.
+#
+# Install:
+#   sudo cp systemd/jboss-autoscaler.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now jboss-autoscaler
+#
+# Adjust User, Group and WorkingDirectory to your host. Optional settings go in
+# /etc/jboss-autoscaler.env, for example:
+#   AUTOSCALER_ARGS=--min-instances 2 --max-instances 6
+#   OPENAI_API_KEY=...          (only with --use-llm in AUTOSCALER_ARGS)
+#   OPENAI_MODEL=...
+[Unit]
+Description=JBoss EAP autoscaler (threshold rules or OpenAI-advised, with guardrails)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jboss
+Group=jboss
+WorkingDirectory=/opt/JBossEAP81-Autoscaler-OpenAI
+EnvironmentFile=-/etc/jboss-autoscaler.env
+ExecStart=/usr/bin/python3 jboss_autoscaler.py $AUTOSCALER_ARGS
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

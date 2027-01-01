@@ -5,8 +5,8 @@
 
 - name: Build desired instance list from requested count
   ansible.builtin.set_fact:
-    desired_instance_names: "{{ desired_instance_names + [jboss.instance_name_prefix ~ (item | string)] }}"
-  loop: "{{ range((jboss.instance_start_index | int), (jboss.instance_start_index | int) + (jboss.instance_count | int)) | list }}"
+    desired_instance_names: "{{ desired_instance_names + [jboss_cfg.instance_name_prefix ~ (item | string)] }}"
+  loop: "{{ range((jboss_cfg.instance_start_index | int), (jboss_cfg.instance_start_index | int) + (jboss_cfg.instance_count | int)) | list }}"
 
 - name: Compute scaling plan
   ansible.builtin.set_fact:

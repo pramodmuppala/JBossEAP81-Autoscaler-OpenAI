@@ -2,9 +2,9 @@
         - name: Discover existing JBoss instance directories
           ansible.builtin.shell: >
             set -o pipefail &&
-            if [ -d "{{ jboss.instance_root }}" ]; then
-              find "{{ jboss.instance_root }}" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' |
-              grep -E '^{{ jboss.instance_name_prefix }}[0-9]+$' |
+            if [ -d "{{ jboss_cfg.instance_root }}" ]; then
+              find "{{ jboss_cfg.instance_root }}" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' |
+              grep -E '^{{ jboss_cfg.instance_name_prefix }}[0-9]+$' |
               sort -V
             fi
           args:

@@ -5,5 +5,5 @@
   loop_control:
     loop_var: instance_name
   when:
-    - jboss.destroy_enabled | bool
+    - jboss_cfg.destroy_enabled | bool
     - extra_instance_names | length > 0

@@ -1,11 +1,11 @@
 ---
 - name: Start and verify {{ instance_name }}
   vars:
-    instance_home: "{{ jboss.instance_root }}/{{ instance_name }}"
-    instance_number: "{{ instance_name | regex_replace('^' ~ jboss.instance_name_prefix, '') | int }}"
-    instance_offset: "{{ (instance_name | regex_replace('^' ~ jboss.instance_name_prefix, '') | int) - (jboss.instance_start_index | int) }}"
-    instance_http_port: "{{ (jboss.base_http_port | int) + (((instance_name | regex_replace('^' ~ jboss.instance_name_prefix, '') | int) - (jboss.instance_start_index | int)) * (jboss.port_stride | int)) }}"
-    instance_management_port: "{{ (jboss.base_management_port | int) + (((instance_name | regex_replace('^' ~ jboss.instance_name_prefix, '') | int) - (jboss.instance_start_index | int)) * (jboss.port_stride | int)) }}"
+    instance_home: "{{ jboss_cfg.instance_root }}/{{ instance_name }}"
+    instance_number: "{{ instance_name | regex_replace('^' ~ jboss_cfg.instance_name_prefix, '') | int }}"
+    instance_offset: "{{ (instance_name | regex_replace('^' ~ jboss_cfg.instance_name_prefix, '') | int) - (jboss_cfg.instance_start_index | int) }}"
+    instance_http_port: "{{ (jboss_cfg.base_http_port | int) + (((instance_name | regex_replace('^' ~ jboss_cfg.instance_name_prefix, '') | int) - (jboss_cfg.instance_start_index | int)) * (jboss_cfg.port_stride | int)) }}"
+    instance_management_port: "{{ (jboss_cfg.base_management_port | int) + (((instance_name | regex_replace('^' ~ jboss_cfg.instance_name_prefix, '') | int) - (jboss_cfg.instance_start_index | int)) * (jboss_cfg.port_stride | int)) }}"
   block:
     - name: Check whether {{ instance_name }} is already running
       ansible.builtin.shell: >
@@ -18,29 +18,30 @@
 
     - name: Start {{ instance_name }} when not already running
       ansible.builtin.shell: >
-        nohup "{{ jboss.install_home }}/{{ jboss.install_product_version }}/bin/standalone.sh"
-        -c "{{ jboss.standalone.config_file }}"
+        . "{{ instance_home }}/bin/jboss-instance.env" &&
+        nohup "{{ jboss_cfg.install_home }}/{{ jboss_cfg.install_product_version }}/bin/standalone.sh"
+        -c "{{ jboss_cfg.standalone.config_file }}"
         -Djboss.server.base.dir="{{ instance_home }}"
-        -Djboss.bind.address="{{ jboss.bind_address }}"
-        -Djboss.bind.address.management="{{ jboss.management_bind_address }}"
+        -Djboss.bind.address="{{ jboss_cfg.bind_address }}"
+        -Djboss.bind.address.management="{{ jboss_cfg.management_bind_address }}"
         > "{{ instance_home }}/log/{{ startup_log_name }}" 2>&1 &
       args:
         executable: /bin/bash
       environment:
-        JAVA_HOME: "{{ jboss.java_home }}"
-        JBOSS_HOME: "{{ jboss.install_home }}/{{ jboss.install_product_version }}"
+        JAVA_HOME: "{{ jboss_cfg.java_home }}"
+        JBOSS_HOME: "{{ jboss_cfg.install_home }}/{{ jboss_cfg.install_product_version }}"
       when: instance_process_check.rc != 0
 
     - name: Wait for management port on {{ instance_name }}
       ansible.builtin.wait_for:
-        host: "{{ jboss.management_bind_address }}"
+        host: "{{ jboss_cfg.management_bind_address }}"
         port: "{{ instance_management_port }}"
         delay: 3
         timeout: 120
 
     - name: Probe health URL on {{ instance_name }}
       ansible.builtin.uri:
-        url: "http://127.0.0.1:{{ instance_http_port }}{{ jboss.health_path }}"
+        url: "http://127.0.0.1:{{ instance_http_port }}{{ jboss_cfg.health_path }}"
         method: GET
         status_code: [200, 301, 302, 401, 403]
         return_content: false
