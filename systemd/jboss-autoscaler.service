@@ -17,8 +17,9 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=jboss
-Group=jboss
+# Run as the same account as become_user in vars/main.yml
+User=parallels
+Group=parallels
 WorkingDirectory=/opt/JBossEAP81-Autoscaler-OpenAI
 EnvironmentFile=-/etc/jboss-autoscaler.env
 ExecStart=/usr/bin/python3 jboss_autoscaler.py $AUTOSCALER_ARGS

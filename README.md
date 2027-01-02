@@ -129,7 +129,7 @@ Important values:
 
 ```yaml
 jboss_defaults:
-  become_user: jboss
+  become_user: parallels
   install_home: /opt/products/jboss
   install_product_version: jboss-eap-8.1
   install_zip: jboss-eap-8.1.zip
@@ -146,7 +146,9 @@ jboss_defaults:
 
 `become_user` is the account the playbook runs as. It owns the instance
 directories and starts the JBoss processes, so it needs write access to
-`install_home`, `instance_root` and the staging directory.
+`install_home`, `instance_root` and the staging directory. The default,
+`parallels`, is the account on the author's test VM; set it to the account
+used on your host.
 
 Any setting can be overridden for one run with a `jboss` extra var. Only the
 keys you pass change; everything else keeps its value from `vars/main.yml`:
