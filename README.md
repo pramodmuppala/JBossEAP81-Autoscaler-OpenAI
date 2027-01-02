@@ -128,7 +128,8 @@ Edit `vars/main.yml` first.
 Important values:
 
 ```yaml
-jboss:
+jboss_defaults:
+  become_user: parallels
   install_home: /opt/products/jboss
   install_product_version: jboss-eap-8.1
   install_zip: jboss-eap-8.1.zip
@@ -142,6 +143,22 @@ jboss:
   base_management_port: 9990
   health_path: /
 ```
+
+`become_user` is the account the playbook runs as. It owns the instance
+directories and starts the JBoss processes, so it needs write access to
+`install_home`, `instance_root` and the staging directory. The default,
+`parallels`, is the account on the author's test VM; set it to the account
+used on your host.
+
+Any setting can be overridden for one run with a `jboss` extra var. Only the
+keys you pass change; everything else keeps its value from `vars/main.yml`:
+
+```bash
+ansible-playbook -i hosts Deploy.yml -e '{"jboss":{"become_user":"myuser","instance_count":2}}'
+```
+
+The heap and metaspace sizes under `java_opts` are written to each instance's
+`bin/jboss-instance.env`, which is loaded when the instance starts.
 
 ## Manual scale examples
 
@@ -188,6 +205,14 @@ python3 jboss_autoscaler.py \
   --max-instances 6 \
   --once
 ```
+
+## Running the autoscaler as a service
+
+`systemd/jboss-autoscaler.service` is a sample unit for the continuous loop.
+Copy it to `/etc/systemd/system/`, adjust `User`, `Group` and
+`WorkingDirectory`, then enable it. Command-line options and the OpenAI
+settings go in `/etc/jboss-autoscaler.env`; the unit file's header shows the
+format.
 
 ## OpenAI policy flow
 

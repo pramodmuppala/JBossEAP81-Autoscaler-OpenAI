@@ -1,5 +1,9 @@
 ---
-jboss:
+# Defaults for every setting. Override any of them at run time with
+#   -e '{"jboss":{"instance_count":3}}'
+# Only the keys you pass are changed; the rest keep the values below.
+jboss_defaults:
+  # Account the playbook runs as and that owns and starts the instances.
   become_user: parallels
 
   install_home: /opt/products/jboss
@@ -41,7 +45,16 @@ jboss:
     heap_min: 1024m
     heap_max: 2048m
     metaspace_max: 512m
-    extra: -Dfile.encoding=UTF-8
+    # JAVA_OPTS set here replace the defaults in standalone.conf, so the
+    # three standard options from that file are repeated after file.encoding.
+    extra: >-
+      -Dfile.encoding=UTF-8
+      -Djava.net.preferIPv4Stack=true
+      -Djboss.modules.system.pkgs=org.jboss.byteman
+      -Djava.awt.headless=true
+
+# Effective settings: the defaults above with any "jboss" extra var merged in.
+jboss_cfg: "{{ jboss_defaults | combine(jboss | default({}), recursive=True) }}"
 
 staging_dir: /opt/temp/config_build/jboss-eap
 startup_log_name: startup-ansible.log
